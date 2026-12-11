@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雙階華語發音跟讀檢測器</title>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; padding: 24px 16px; margin: 0; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 20px; text-align: center; }
+    .mode-switch { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .mode-btn { padding: 10px 18px; border-radius: 999px; border: 2px solid #2563eb; background: #fff; color: #2563eb; font-weight: 700; cursor: pointer; }
+    .mode-btn.active { background: #2563eb; color: #fff; }
+    .flashcard { background: #f1f5f9; border-radius: 14px; padding: 32px 16px; margin: 16px 0; }
+    .pinyin-text { font-size: 1.4rem; color: #2563eb; font-weight: 600; margin-bottom: 6px; min-height: 32px; }
+    .hanzi-text { font-size: 3rem; font-weight: 800; color: #0f172a; letter-spacing: 4px; }
+    .action-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .btn { padding: 12px 20px; border-radius: 10px; border: none; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn-listen { background: #0f172a; color: #fff; }
+    .btn-rec { background: #dc2626; color: #fff; }
+    .btn-next { background: #e2e8f0; color: #334155; }
+    .feedback { margin-top: 20px; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 1.05rem; }
+    .ok { background: #dcfce7; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <div class="card">
+      <h1 style="margin:0 0 8px;font-size:1.6rem;">雙階華語發音跟讀檢測器</h1>
+      <p style="color:#64748b;margin:0 0 18px;">請使用 Chrome 或 Edge 瀏覽器開啟並允許麥克風權限</p>
+
+      <div class="mode-switch">
+        <button id="btnBeginner" class="mode-btn active" onclick="setStage('beginner')">🌱 初階模式（漢字 ＋ 漢拼）</button>
+        <button id="btnAdvanced" class="mode-btn" onclick="setStage('advanced')">🚀 進階模式（僅顯示漢字）</button>
+      </div>
+
+      <div class="flashcard">
+        <div class="pinyin-text" id="pinyinDisplay"></div>
+        <div class="hanzi-text" id="hanziDisplay"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-listen" onclick="speakWord()">🔊 聽標準發音</button>
+        <button class="btn btn-rec" id="recBtn" onclick="startRecognition()">🎤 按下開始跟讀</button>
+        <button class="btn btn-next" onclick="nextWord()">下一題 ➔</button>
+      </div>
+
+      <div id="feedbackBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const vocabList = [
+      { hanzi: "圖書館", pinyin: "tú shū guǎn" },
+      { hanzi: "牛肉麵", pinyin: "niú ròu miàn" },
+      { hanzi: "電影明星", pinyin: "diàn yǐng míng xīng" },
+      { hanzi: "越來越冷", pinyin: "yuè lái yuè lěng" },
+      { hanzi: "台灣地圖", pinyin: "tái wān dì tú" }
+    ];
+
+    let currentIdx = 0;
+    let stage = 'beginner';
+
+    function renderCard() {
+      const item = vocabList[currentIdx];
+      document.getElementById('hanziDisplay').innerText = item.hanzi;
+      document.getElementById('pinyinDisplay').innerText = (stage === 'beginner') ? item.pinyin : '（進階模式已隱藏拼音）';
+      document.getElementById('pinyinDisplay').style.color = (stage === 'beginner') ? '#2563eb' : '#94a3b8';
+      document.getElementById('feedbackBox').innerHTML = '';
+    }
+
+    function setStage(newStage) {
+      stage = newStage;
+      document.getElementById('btnBeginner').classList.toggle('active', stage === 'beginner');
+      document.getElementById('btnAdvanced').classList.toggle('active', stage === 'advanced');
+      renderCard();
+    }
+
+    function nextWord() {
+      currentIdx = (currentIdx + 1) % vocabList.length;
+      renderCard();
+    }
+
+    function speakWord() {
+      const utter = new SpeechSynthesisUtterance(vocabList[currentIdx].hanzi);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.85;
+      speechSynthesis.speak(utter);
+    }
+
+    function startRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('您的瀏覽器不支援語音辨識，請改用電腦版 Google Chrome 或 Edge！');
+
+      const rec = new SpeechRec();
+      rec.lang = 'zh-TW';
+      rec.interimResults = false;
+
+      const btn = document.getElementById('recBtn');
+      btn.innerText = '🎙️ 正在聆聽發音...';
+
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript.replace(/[。，！？\s]/g, '');
+        const target = vocabList[currentIdx].hanzi;
+        const fb = document.getElementById('feedbackBox');
+        if (spoken === target || spoken.includes(target)) {
+          fb.innerHTML = `<div class="feedback ok">✅ 發音非常標準！系統辨識結果：「${spoken}」</div>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">❌ 再試一次喔！目標是「${target}」，但系統聽到的是：「${spoken}」</div>`;
+        }
+      };
+
+      rec.onerror = () => alert('無法擷取麥克風聲音，請確認已允許麥克風權限。');
+      rec.onend = () => { btn.innerText = '🎤 按下開始跟讀'; };
+      rec.start();
+    }
+
+    renderCard();
+  </script>
+</body>
+</html>

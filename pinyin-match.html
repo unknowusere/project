@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢拼與漢字配對遊戲產生器</title>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; padding: 24px 16px; margin: 0; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .status-bar { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 14px; background: #e2e8f0; padding: 10px 16px; border-radius: 8px; }
+    .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .tile { background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 18px 10px; text-align: center; font-size: 1.15rem; font-weight: 700; cursor: pointer; user-select: none; transition: 0.15s; }
+    .tile:hover { border-color: #2563eb; }
+    .tile.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+    .tile.matched { background: #dcfce7; border-color: #16a34a; color: #166534; opacity: 0.6; pointer-events: none; }
+    .tile.wrong { background: #fee2e2; border-color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <div class="card">
+      <h1 style="margin:0 0 8px;font-size:1.6rem;">漢拼與漢字配對遊戲產生器</h1>
+      <p style="color:#64748b;margin:0 0 10px;">每行輸入一組「漢字, 漢語拼音」（用半形逗號分隔），點擊生成即可開始課堂配對挑戰！</p>
+      <textarea id="wordInput">樂團, yuè tuán
+粉絲, fěn sī
+電影, diàn yǐng
+明星, míng xīng
+咖啡, kā fēi
+圖書館, tú shū guǎn</textarea>
+      <button onclick="startGame()">🎮 生成並開始配對遊戲</button>
+    </div>
+
+    <div class="card" id="gameSection" style="display:none;">
+      <div class="status-bar">
+        <span>已配對：<span id="matchedCount">0</span> / <span id="totalCount">0</span></span>
+        <span>錯誤次數：<span id="wrongCount">0</span></span>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+
+  <script>
+    let selectedTile = null;
+    let matched = 0, total = 0, wrong = 0;
+
+    function startGame() {
+      const lines = document.getElementById('wordInput').value.trim().split('\n').filter(l => l.includes(','));
+      if (lines.length < 2) return alert('請至少輸入兩組「漢字, 拼音」！');
+
+      let cards = [];
+      lines.forEach((line, idx) => {
+        const parts = line.split(',');
+        const hanzi = parts[0].trim();
+        const pinyin = parts[1].trim();
+        cards.push({ id: idx, type: 'hanzi', text: hanzi });
+        cards.push({ id: idx, type: 'pinyin', text: pinyin });
+      });
+
+      cards.sort(() => Math.random() - 0.5);
+      matched = 0; wrong = 0; total = lines.length; selectedTile = null;
+      document.getElementById('matchedCount').innerText = 0;
+      document.getElementById('totalCount').innerText = total;
+      document.getElementById('wrongCount').innerText = 0;
+
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      cards.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'tile';
+        div.innerText = c.text;
+        div.dataset.id = c.id;
+        div.dataset.type = c.type;
+        div.onclick = () => handleSelect(div);
+        board.appendChild(div);
+      });
+      document.getElementById('gameSection').style.display = 'block';
+    }
+
+    function handleSelect(tile) {
+      if (tile.classList.contains('matched') || tile === selectedTile) return;
+      tile.classList.add('selected');
+
+      if (!selectedTile) {
+        selectedTile = tile;
+      } else {
+        const first = selectedTile;
+        selectedTile = null;
+        if (first.dataset.id === tile.dataset.id && first.dataset.type !== tile.dataset.type) {
+          first.classList.remove('selected');
+          tile.classList.remove('selected');
+          first.classList.add('matched');
+          tile.classList.add('matched');
+          matched++;
+          document.getElementById('matchedCount').innerText = matched;
+          if (matched === total) setTimeout(() => alert(`🎉 恭喜全數配對完成！總錯誤次數：${wrong} 次`), 200);
+        } else {
+          wrong++;
+          document.getElementById('wrongCount').innerText = wrong;
+          first.classList.add('wrong');
+          tile.classList.add('wrong');
+          setTimeout(() => {
+            first.classList.remove('selected', 'wrong');
+            tile.classList.remove('selected', 'wrong');
+          }, 500);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

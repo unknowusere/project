@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Information Gap 資訊差工作單產生器</title>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; padding: 24px 16px; margin: 0; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    .sheet { border: 2px dashed #94a3b8; border-radius: 10px; padding: 16px; background: #fcfcfd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: center; }
+    th { background: #e2e8f0; }
+    .blank { color: #dc2626; font-weight: 700; background: #fef2f2; }
+    select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 6px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <div class="card">
+      <h1 style="margin:0 0 8px;font-size:1.6rem;">Information Gap（資訊差）工作單產生器</h1>
+      <p style="color:#64748b;margin:0 0 12px;">選擇交際主題，立即生成 Student A 與 Student B 互補表格學習單（可直接列印或截圖使用）。</p>
+      <label style="font-weight:600;">選擇內建交際任務主題：</label>
+      <select id="topic" onchange="renderSheet()">
+        <option value="schedule">主題一：週末生活與時間表（詢問時間與活動）</option>
+        <option value="menu">主題二：台灣夜市小吃點餐（詢問價格與口味）</option>
+      </select>
+      <button onclick="window.print()" style="background:#0f172a;">🖨️ 列印 / 另存學習單 PDF</button>
+    </div>
+
+    <div class="grid-2" id="sheetsArea"></div>
+  </div>
+
+  <script>
+    const templates = {
+      schedule: {
+        goal: "任務目標：請用「你星期六／星期天幾點……？」互相詢問並補全空白處。",
+        headers: ["時間", "星期六活動", "星期天活動"],
+        rowsA: [
+          ["早上 9:00", "去圖書館看書", "（請詢問 B）"],
+          ["下午 2:00", "（請詢問 B）", "跟朋友去看電影"],
+          ["晚上 7:00", "去夜市吃牛肉麵", "（請詢問 B）"]
+        ],
+        rowsB: [
+          ["早上 9:00", "（請詢問 A）", "在家睡覺、聽音樂"],
+          ["下午 2:00", "去體育館打籃球", "（請詢問 A）"],
+          ["晚上 7:00", "（請詢問 A）", "準備下星期的中文考試"]
+        ]
+      },
+      menu: {
+        goal: "任務目標：請用「請問……多少錢？／辣不辣？」互相詢問並完成菜單。",
+        headers: ["小吃名稱", "價格（台幣）", "口味特色"],
+        rowsA: [
+          ["珍珠奶茶", "65 元", "（請詢問 B）"],
+          ["牛肉麵", "（請詢問 B）", "湯頭濃郁、有點辣"],
+          ["小籠包", "120 元", "（請詢問 B）"]
+        ],
+        rowsB: [
+          ["珍珠奶茶", "（請詢問 A）", "冰涼香甜、珍珠很 Q"],
+          ["牛肉麵", "180 元", "（請詢問 A）"],
+          ["小籠包", "（請詢問 A）", "皮薄多汁、不辣"]
+        ]
+      }
+    };
+
+    function buildTable(headers, rows) {
+      let html = `<table><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+      rows.forEach(r => {
+        html += `<tr>${r.map(c => c.includes('請詢問') ? `<td class="blank">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`;
+      });
+      return html + `</table>`;
+    }
+
+    function renderSheet() {
+      const t = templates[document.getElementById('topic').value];
+      document.getElementById('sheetsArea').innerHTML = `
+        <div class="sheet">
+          <h3 style="margin-top:0;color:#1d4ed8;">📄 Student A 工作單</h3>
+          <p style="font-size:0.88rem;color:#475569;">${t.goal}</p>
+          ${buildTable(t.headers, t.rowsA)}
+        </div>
+        <div class="sheet">
+          <h3 style="margin-top:0;color:#047857;">📄 Student B 工作單</h3>
+          <p style="font-size:0.88rem;color:#475569;">${t.goal}</p>
+          ${buildTable(t.headers, t.rowsB)}
+        </div>
+      `;
+    }
+    renderSheet();
+  </script>
+</body>
+</html>

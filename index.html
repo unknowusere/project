@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語數位教學備課系統整合平台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 16px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 36px; }
+    header h1 { font-size: 2rem; color: #0f172a; margin: 0 0 10px; }
+    header p { color: #475569; margin: 0; font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: #fff; border-radius: 14px; padding: 22px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(15,23,42,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, box-shadow 0.15s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(15,23,42,0.08); }
+    .tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; width: fit-content; }
+    .tag-ppt { background: #e0e7ff; color: #3730a3; }
+    .tag-vis { background: #dcfce7; color: #166534; }
+    .tag-db { background: #fef3c7; color: #92400e; }
+    .tag-game { background: #fce7f3; color: #9d174d; }
+    .card h2 { font-size: 1.15rem; margin: 0 0 8px; color: #0f172a; }
+    .card p { font-size: 0.9rem; color: #64748b; line-height: 1.5; margin: 0 0 18px; }
+    .btn { display: block; text-align: center; background: #2563eb; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-ext { background: #0f172a; }
+    .btn-ext:hover { background: #334155; }
+    footer { text-align: center; margin-top: 40px; font-size: 0.85rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>華語數位教學備課系統</h1>
+      <p>一站式整合 AI 提示詞生成、視覺素材輔助、課堂互動遊戲與語音檢測工具</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-ppt">簡報備課</span>
+          <h2>1. 生詞簡報製作提示詞產生器</h2>
+          <p>輸入目標生詞與學習者程度，自動生成結構化的簡報大綱與 AI 投影片製作提示詞。</p>
+        </div>
+        <a href="vocab-ppt-prompt.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-ppt">簡報備課</span>
+          <h2>2. 語法點簡報製作提示詞產生器</h2>
+          <p>依照「語意、結構、語用與練習」教學步驟，一鍵產出語法教學簡報提示詞。</p>
+        </div>
+        <a href="grammar-ppt-prompt.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-vis">視覺表徵</span>
+          <h2>3. 生詞示意表徵圖／影片產生器</h2>
+          <p>判斷生詞詞性與具象程度，推薦靜態圖片或動態影片並生成英文 AI 繪圖提示詞。</p>
+        </div>
+        <a href="vocab-visual-prompt.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-vis">視覺表徵</span>
+          <h2>4. 語法點示意圖生成器</h2>
+          <p>針對《當代中文課程》第二冊語法與例句，判斷視覺媒介並產出對比圖或短影片提示詞。</p>
+        </div>
+        <a href="grammar-visual.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-db">官方資料庫</span>
+          <h2>5. 國教院華語文能力基準系統</h2>
+          <p>串接國家教育研究院 TBCL 語料庫，查詢詞語與語法點分級標準並進行教材比對。</p>
+        </div>
+        <a href="https://naer.edu.tw" target="_blank" rel="noopener noreferrer" class="btn btn-ext">前往國教院系統 ↗</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-ppt">課堂活動</span>
+          <h2>6. Information Gap 資訊差工作單</h2>
+          <p>快速生成 Student A 與 Student B 雙版本任務學習單，並提供自訂主題 AI 提示詞。</p>
+        </div>
+        <a href="info-gap-generator.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-game">自選互動工具一</span>
+          <h2>7. 漢拼與漢字配對遊戲產生器</h2>
+          <p>老師自訂詞彙與拼音清單，一鍵轉換為可計時、計分的互動式翻牌／連線配對遊戲。</p>
+        </div>
+        <a href="pinyin-match.html" class="btn">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-game">自選互動工具二</span>
+          <h2>8. 雙階華語發音跟讀檢測器</h2>
+          <p>支援標準語音示範與麥克風即時辨識；提供「初階（漢字＋拼音）」與「進階（純漢字）」雙模式。</p>
+        </div>
+        <a href="pronunciation-check.html" class="btn">開啟工具</a>
+      </div>
+    </div>
+
+    <footer>
+      華語文數位教學工具整合首頁｜純前端網頁架構部署於 GitHub Pages
+    </footer>
+  </div>
+</body>
+</html>

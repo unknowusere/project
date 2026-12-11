@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞示意表徵圖／影片產生器</title>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; padding: 24px 16px; margin: 0; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px; }
+    .img-b { background: #dcfce7; color: #166534; }
+    .vid-b { background: #fef3c7; color: #92400e; }
+    .output { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; white-space: pre-wrap; font-family: monospace; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <div class="card">
+      <h1>生詞示意表徵圖／影片產生器</h1>
+      <p style="color:#64748b;margin:0;">輸入華語生詞與詞性，判斷最適合的視覺呈現方式並產出 AI 生成提示詞。</p>
+
+      <label>目標生詞（中文）</label>
+      <input type="text" id="word" value="搬家" />
+
+      <label>生詞詞性與語意類型</label>
+      <select id="type">
+        <option value="noun">具體名詞（物品、地點、人物，如：牛肉麵、夜市）</option>
+        <option value="verb" selected>連續動作動詞（位移、過程變化，如：搬家、排隊、打太極）</option>
+        <option value="adj">狀態與情緒形容詞（表情、外觀特徵，如：緊張、熱鬧）</option>
+      </select>
+
+      <label>英文核心詞義（協助精準生成畫面）</label>
+      <input type="text" id="eng" value="moving house, carrying cardboard boxes into a new apartment" />
+
+      <button onclick="gen()">判斷視覺類型並產生 Prompt</button>
+    </div>
+
+    <div class="card" id="resCard" style="display:none;">
+      <div id="badgeArea"></div>
+      <p id="reasonArea"></p>
+      <div class="output" id="outText"></div>
+      <button onclick="copyText()" style="background:#0f172a;">📋 一鍵複製英文 Prompt</button>
+    </div>
+  </div>
+  <script>
+    function gen() {
+      const w = document.getElementById('word').value.trim();
+      const t = document.getElementById('type').value;
+      const eng = document.getElementById('eng').value.trim() || w;
+      if (!w) return alert('請輸入生詞！');
+
+      let badge = '', reason = '', prompt = '';
+      if (t === 'verb') {
+        badge = '<span class="badge vid-b">🎬 建議使用「動態短影片」呈現</span>';
+        reason = `生詞「${w}」屬於具備時間先後與肢體位移的動作動詞，透過 5 秒短影片能完整展現動作的起承轉合，比靜態圖片更直觀。`;
+        prompt = `A 5-second clean 2D educational animation illustrating the Chinese vocabulary "${w}" (${eng}). Clear character action, bright modern Taiwanese daily life setting, smooth motion, no text or subtitles.`;
+      } else {
+        badge = '<span class="badge img-b">✅ 建議使用「靜態表徵圖」呈現</span>';
+        reason = `生詞「${w}」屬於具體事物或靜態外觀特徵，單張去背或簡潔背景的教科書插畫即可讓學生一眼建立形義連結。`;
+        prompt = `A clean, vibrant flat-style educational flashcard illustration representing "${eng}" (Chinese vocabulary: ${w}). Centered composition, clean white or soft pastel background, modern textbook illustration style, no text.`;
+      }
+      document.getElementById('badgeArea').innerHTML = badge;
+      document.getElementById('reasonArea').innerText = reason;
+      document.getElementById('outText').innerText = prompt;
+      document.getElementById('resCard').style.display = 'block';
+    }
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('outText').innerText);
+      alert('已複製英文提示詞！');
+    }
+  </script>
+</body>
+</html>

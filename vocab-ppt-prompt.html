@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞簡報製作提示詞產生器</title>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f8fafc; color: #1e293b; padding: 24px 16px; margin: 0; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
+    textarea { min-height: 90px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    button:hover { background: #1d4ed8; }
+    .output { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; white-space: pre-wrap; font-family: monospace; margin-top: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <div class="card">
+      <h1>生詞簡報製作提示詞產生器</h1>
+      <p style="color:#64748b;margin:0;">輸入生詞清單，自動產生適用於 Gamma、Canva 或 ChatGPT 的教學簡報提示詞。</p>
+
+      <label>目標生詞清單（請用頓號或換行分隔）</label>
+      <textarea id="words">流行、樂團、粉絲、演唱會、氣氛</textarea>
+
+      <label>學習者程度與語言背景</label>
+      <select id="level">
+        <option value="初級華語（CEFR A1-A2），需附漢語拼音與英文釋義">初級華語（A1–A2，附拼音與英文）</option>
+        <option value="中級華語（CEFR B1-B2），附漢語拼音、詞性與近義詞辨析">中級華語（B1–B2，附拼音與詞義辨析）</option>
+      </select>
+
+      <label>簡報視覺風格</label>
+      <select id="style">
+        <option value="簡潔現代教科書風格，每頁一個重點生詞，留白充足">簡潔現代教科書風格</option>
+        <option value="活潑色彩插畫風格，適合青少年與大學生課堂互動">活潑色彩插畫風格</option>
+      </select>
+
+      <button onclick="gen()">產生簡報提示詞</button>
+    </div>
+
+    <div class="card" id="resCard" style="display:none;">
+      <h2 style="margin-top:0;font-size:1.1rem;">生成的 AI 簡報提示詞</h2>
+      <div class="output" id="outText"></div>
+      <button onclick="copyText()" style="background:#0f172a;">📋 一鍵複製提示詞</button>
+    </div>
+  </div>
+  <script>
+    function gen() {
+      const words = document.getElementById('words').value.trim();
+      const level = document.getElementById('level').value;
+      const style = document.getElementById('style').value;
+      if (!words) return alert('請輸入生詞！');
+      const prompt = `請擔任專業華語教學設計師，為以下生詞製作一份教學簡報（PPT）大綱與逐頁內容：\n\n【目標生詞】：${words}\n【教學對象】：${level}\n【版面風格】：${style}\n\n【每頁投影片必須包含以下結構】：\n1. 投影片標題：大字體顯示「正體漢字」與「漢語拼音（含聲調）」\n2. 詞性與釋義：標註詞性（名詞/動詞/形容詞）及簡明釋義\n3. 語塊搭配（Collocation）：提供 2 個最常見的詞語搭配\n4. 生活化例句：提供 2 句符合學習者程度的實用對話例句\n5. 配圖建議：描述一個適合放在投影片右側的具體情境插畫畫面\n\n最後請額外增加 1 頁「生詞綜合小測驗（選詞填空）」作為課堂檢核。`;
+      document.getElementById('outText').innerText = prompt;
+      document.getElementById('resCard').style.display = 'block';
+    }
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('outText').innerText);
+      alert('已複製生詞簡報提示詞！');
+    }
+  </script>
+</body>
+</html>

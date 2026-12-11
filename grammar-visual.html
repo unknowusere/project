@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語語法點示意圖生成器｜當代二 1-5 課</title>
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 24px 16px; }
+    .container { max-width: 880px; margin: 0 auto; }
+    .nav { margin-bottom: 12px; }
+    .nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { margin: 0 0 8px; font-size: 1.8rem; color: #0f172a; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 16px; font-size: 1.15rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    select, input[type="text"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    .form-group { margin-bottom: 14px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; font-weight: 600; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-copy { background: #0f172a; color: #fff; font-size: 0.85rem; padding: 6px 12px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; }
+    .badge-img { background: #dcfce7; color: #166534; }
+    .badge-vid { background: #fef3c7; color: #92400e; }
+    .prompt-box { background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 8px; font-family: monospace; font-size: 0.9rem; white-space: pre-wrap; margin-top: 8px; }
+    .demo-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; background: #fcfcfd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav"><a href="index.html">← 返回備課系統首頁</a></div>
+    <header>
+      <h1>華語語法點示意圖生成器</h1>
+      <p style="color:var(--muted);margin:0;">教材範圍：《當代中文課程》第二冊（第 1–5 課）</p>
+    </header>
+
+    <section class="card">
+      <h2>① 輸入語法點與例句</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="grammarPoint">選擇語法點（當代二 1–5 課）</label>
+          <select id="grammarPoint">
+            <option value="L2_Yuelaiyue" selected>第二課｜程度變化：越來越 + Adj / V</option>
+            <option value="L4_ChuleHai">第四課｜雙重身分與並列：除了……以外，還……</option>
+            <option value="L1_Vzhe">第一課｜動作持續與狀態：V 著</option>
+            <option value="L3_BaDir">第三課｜位移與結果：把 + O + V + 趨向補語</option>
+            <option value="L5_Vqilai">第五課｜感官評價：V 起來</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="level">學習者程度</label>
+          <select id="level">
+            <option value="初級華語（A1–A2）" selected>初級華語（A1–A2）</option>
+            <option value="中級華語（B1–B2）">中級華語（B1–B2）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="sentence">教學例句</label>
+        <input type="text" id="sentence" value="這個樂團的粉絲越來越多了。" />
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="generateResult()">② 判斷並產生 Prompt</button>
+        <button class="btn-secondary" onclick="switchDemo()">切換另一組作業範例</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>③ 判斷結果與生成提示詞</h2>
+      <div id="resultArea" style="color:var(--muted);">按下「② 判斷並產生 Prompt」查看分析結果。</div>
+    </section>
+
+    <section class="card">
+      <h2>④ 兩組語法點示範</h2>
+      <div class="demo-item">
+        <strong>示範一（第二課）｜越來越 + Adj / V</strong>：這個樂團的粉絲越來越多了。（✅ 適合兩張前後對比圖）
+        <button class="btn-secondary" style="padding:4px 10px;font-size:0.85rem;margin-left:8px;" onclick="loadSpecific('L2_Yuelaiyue', '這個樂團的粉絲越來越多了。')">帶入測試</button>
+      </div>
+      <div class="demo-item">
+        <strong>示範二（第四課）｜除了……以外，還……</strong>：他除了是一個學生以外，還是一個電影明星。（🎬 適合動態短影片）
+        <button class="btn-secondary" style="padding:4px 10px;font-size:0.85rem;margin-left:8px;" onclick="loadSpecific('L4_ChuleHai', '他除了是一個學生以外，還是一個電影明星。')">帶入測試</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const grammarData = {
+      L2_Yuelaiyue: {
+        name: "程度變化：越來越 + Adj / V",
+        defaultSentence: "這個樂團的粉絲越來越多了。",
+        mediaType: "image",
+        mediaLabel: "✅ 適合「圖片」作為示意圖（建議使用：兩張前後對比圖）",
+        reason: "「越來越 + 多」強調隨時間推移產生的數量變化，使用「前後兩張對比圖片」能將時間軸並排視覺化。",
+        prompt: "[Image 1 - Before]: A clean flat-style educational illustration of a young four-piece indie rock band performing on a small indoor stage, with only three quiet audience members watching in a nearly empty room. Soft lighting, textbook illustration style, no text.\n\n[Image 2 - After]: A clean flat-style educational illustration of the exact same four-piece rock band performing enthusiastically on a bright concert stage, now facing a huge, packed crowd of hundreds of excited fans cheering and waving glow sticks. Vibrant colors, textbook illustration style, no text."
+      },
+      L4_ChuleHai: {
+        name: "雙重身分與並列：除了……以外，還……",
+        defaultSentence: "他除了是一個學生以外，還是一個電影明星。",
+        mediaType: "video",
+        mediaLabel: "🎬 適合「動態短影片」作為示意圖",
+        reason: "展現同一個人在不同情境下的雙重身分反差，動態短影片能透過場景轉場生動呈現「學生 $\\rightarrow$ 電影明星」的切換。",
+        prompt: "A 5-second smooth 2D animated educational video clip showing a dual-identity transition. First half: A young East Asian male university student wearing casual clothes and glasses sits at a wooden classroom desk, taking notes. Smooth cinematic transition to second half: The exact same young man, now dressed in a sharp black tuxedo without glasses, walks confidently down a red carpet at a movie premiere, smiling and waving to cheering fans amidst camera flashes."
+      },
+      L1_Vzhe: {
+        name: "動作持續與狀態：V 著",
+        defaultSentence: "牆上掛著一張台灣地圖，桌子上放著一杯熱咖啡。",
+        mediaType: "image",
+        mediaLabel: "✅ 適合「靜態圖片」作為示意圖",
+        reason: "強調動作完成後所維持的靜態狀態，單張靜態圖片能定格空間配置。",
+        prompt: "A clean, warm flat-style educational illustration of a cozy study room. A colorful map of Taiwan is hanging neatly on the wall, and a steaming mug of hot coffee is resting on a wooden desk. Textbook illustration style, no text."
+      },
+      L3_BaDir: {
+        name: "位移與結果：把 + O + V + 趨向補語",
+        defaultSentence: "下雨了，他趕快把陽台上的衣服收進屋子裡。",
+        mediaType: "video",
+        mediaLabel: "🎬 適合「動態短影片」作為示意圖",
+        reason: "包含明確的空間位移與動作方向，動態影片能完整呈現從外面拿到裡面的連續過程。",
+        prompt: "A 5-second smooth 2D animated educational video clip. Rain starts falling outside a balcony; a young man quickly gathers hanging clothes from the outdoor balcony rack and carries them inside into a bright living room."
+      },
+      L5_Vqilai: {
+        name: "感官評價：V 起來",
+        defaultSentence: "這碗台灣牛肉麵看起來非常好吃。",
+        mediaType: "image",
+        mediaLabel: "✅ 適合「靜態圖片」作為示意圖",
+        reason: "屬於視覺感官的直觀判斷，高畫質特寫圖片能直接刺激學習者的視覺感受。",
+        prompt: "A vibrant educational illustration of a steaming bowl of Taiwanese braised beef noodle soup with tender beef chunks and bok choy on a wooden table. Clean textbook art style, no text."
+      }
+    };
+    let toggle = false;
+    function switchDemo() { toggle = !toggle; toggle ? loadSpecific('L4_ChuleHai', grammarData.L4_ChuleHai.defaultSentence) : loadSpecific('L2_Yuelaiyue', grammarData.L2_Yuelaiyue.defaultSentence); }
+    function loadSpecific(k, s) { document.getElementById('grammarPoint').value = k; document.getElementById('sentence').value = s; generateResult(); }
+    function generateResult() {
+      const k = document.getElementById('grammarPoint').value;
+      const s = document.getElementById('sentence').value.trim();
+      const d = grammarData[k];
+      document.getElementById('resultArea').innerHTML = `
+        <div class="badge ${d.mediaType === 'image' ? 'badge-img' : 'badge-vid'}">${d.mediaLabel}</div>
+        <p><strong>目標語法：</strong>${d.name}｜<strong>例句：</strong>${s}</p>
+        <p><strong>判斷理由：</strong>${d.reason}</p>
+        <div class="prompt-box" id="pText">${d.prompt}</div>
+        <button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('pText').innerText);alert('已複製！');">📋 複製英文 Prompt</button>
+      `;
+    }
+  </script>
+</body>
+</html>
